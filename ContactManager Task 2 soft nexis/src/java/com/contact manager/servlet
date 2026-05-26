@@ -1,0 +1,38 @@
+package com.contactmanager.servlet;
+
+import com.contactmanager.model.Contact;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import jakarta.servlet.annotation.*;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+@WebServlet("/contacts")
+public class ContactServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession();
+
+        List<Contact> contacts =
+                (List<Contact>) session.getAttribute("contacts");
+
+        if (contacts == null) {
+            contacts = new ArrayList<>();
+            session.setAttribute("contacts", contacts);
+        }
+
+        request.setAttribute("contacts", contacts);
+
+        RequestDispatcher dispatcher =
+                request.getRequestDispatcher("/views/contact-list.jsp");
+
+        dispatcher.forward(request, response);
+    }
+}

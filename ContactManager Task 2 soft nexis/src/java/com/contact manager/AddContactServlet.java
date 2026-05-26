@@ -1,0 +1,86 @@
+package com.contactmanager.servlet;
+
+import com.contactmanager.model.Contact;
+import com.contactmanager.util.ValidationUtil;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import jakarta.servlet.annotation.*;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+@WebServlet("/contacts/add")
+public class AddContactServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+            throws ServletException, IOException {
+
+        RequestDispatcher dispatcher =
+                request.getRequestDispatcher("/views/contact-form.jsp");
+
+        dispatcher.forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String name = request.getParameter("name");
+        String email = request.getParameter("email");
+        String phone = request.getParameter("phone");
+
+        boolean error = false;
+
+        if (!ValidationUtil.isValidName(name)) {
+            request.setAttribute("nameError", "Invalid Name");
+            error = true;
+        }
+
+        if (!ValidationUtil.isValidEmail(email)) {
+            request.setAttribute("emailError", "Invalid Email");
+            error = true;
+        }
+
+        if (!ValidationUtil.isValidPhone(phone)) {
+            request.setAttribute("phoneError", "Invalid Phone");
+            error = true;
+        }
+
+        if (error) {
+
+            RequestDispatcher dispatcher =
+                    request.getRequestDispatcher("/views/contact-form.jsp");
+
+            dispatcher.forward(request, response);
+
+            return;
+        }
+
+        HttpSession session = request.getSession();
+
+        List<Contact> contacts =
+                (List<Contact>) session.getAttribute("contacts");
+
+        if (contacts == null) {
+            contacts = new ArrayList<>();
+        }
+
+        int id = contacts.size() + 1;
+
+        Contact contact =
+                new Contact(id, name, email, phone);
+
+        contacts.add(contact);
+
+        session.setAttribute("contacts", contacts);
+
+        response.sendRedirect(
+                request.getContextPath() + "/contacts"
+        );
+    }
+}
